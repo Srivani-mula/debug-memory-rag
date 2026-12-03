@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cpp_stl_sort_vector_plus_n_001",
+    "language": "cpp",
+    "topic": "STL Algorithms - std::sort with vector and custom comparator",
+    "error_signature": "error: no match for 'operator+' (operand types are 'std::vector<std::pair<int, int> >' and 'int') in sort(arr, arr+n, comparator)",
+    "buggy_snippet": "sort(arr, arr + n, comparator);",
+    "root_cause": "Used raw-array pointer arithmetic (arr, arr + n) on a std::vector instead of iterators (arr.begin(), arr.end()), and a comparator function inside a class must be declared static (or written as a lambda) so it does not require a hidden 'this' pointer.",
+    "fix": "Replace pointer arithmetic with vector iterators: sort(arr.begin(), arr.end(), comparator); and mark the comparator method as static.",
+    "fixed_snippet": "static bool comparator(pair<int, int> p1, pair<int, int> p2) {\n    if (p1.first != p2.first) return p1.first < p2.first;\n    return p1.second > p2.second;\n}\n\nvoid sortPairs(vector<pair<int, int>>& arr) {\n    sort(arr.begin(), arr.end(), comparator);\n}"
+  },
+  {
+    "id": "cpp_stl_vector_end_missing_parentheses_002",
+    "language": "cpp",
+    "topic": "STL Iterators - std::vector::end() member function call",
+    "error_signature": "error: no matching function for call to 'sort(std::vector<std::pair<int, int> >::iterator, <unresolved overloaded function type>, bool (&)(std::pair<int, int>, std::pair<int, int>))'",
+    "buggy_snippet": "sort(arr.begin(), arr.end, comparator);",
+    "root_cause": "Omitted parentheses () when calling the member function arr.end(), passing an unresolved overloaded member function reference instead of an end iterator.",
+    "fix": "Add parentheses to invoke the member function: arr.end().",
+    "fixed_snippet": "sort(arr.begin(), arr.end(), comparator);"
+  }
+]
