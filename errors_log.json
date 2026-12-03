@@ -18,5 +18,35 @@
     "root_cause": "Omitted parentheses () when calling the member function arr.end(), passing an unresolved overloaded member function reference instead of an end iterator.",
     "fix": "Add parentheses to invoke the member function: arr.end().",
     "fixed_snippet": "sort(arr.begin(), arr.end(), comparator);"
+  },
+  {
+    "id": "python_fastapi_422_validation_error_003",
+    "language": "python",
+    "topic": "FastAPI & Pydantic - Request body schema mismatch (HTTP 422)",
+    "error_signature": "422 Unprocessable Entity: {\"detail\": [{\"loc\": [\"body\", \"top_k\"], \"msg\": \"Input should be a valid integer\", \"type\": \"int_parsing\"}]}",
+    "buggy_snippet": "@app.post(\"/query\")\ndef query_rag(query: str, top_k: int):\n    return {\"query\": query, \"top_k\": top_k}",
+    "root_cause": "FastAPI treats ungrouped primitive parameters like query and top_k as query parameters or expects JSON under a matching Pydantic model key rather than raw/mismatched types, causing Pydantic validation to fail with 422.",
+    "fix": "Define a Pydantic BaseModel for the JSON payload and pass valid types matching the schema.",
+    "fixed_snippet": "from pydantic import BaseModel\n\nclass QueryRequest(BaseModel):\n    query: str\n    top_k: int = 3\n\n@app.post(\"/query\")\ndef query_rag(payload: QueryRequest):\n    return {\"query\": payload.query, \"top_k\": payload.top_k}"
+  },
+  {
+    "id": "python_unbound_local_error_004",
+    "language": "python",
+    "topic": "Python Scoping - UnboundLocalError inside helper function",
+    "error_signature": "UnboundLocalError: cannot access local variable 'count' where it is not associated with a value",
+    "buggy_snippet": "count = 0\ndef increment_hits():\n    count += 1\n    return count",
+    "root_cause": "Assigning to count inside increment_hits() makes Python treat count as a local variable for the entire function scope, so reading count in count += 1 before local assignment raises UnboundLocalError.",
+    "fix": "Pass state explicitly as a function argument and return the updated value instead of mutating module globals.",
+    "fixed_snippet": "def increment_hits(count: int) -> int:\n    return count + 1"
+  },
+  {
+    "id": "python_fastapi_coro_not_awaited_005",
+    "language": "python",
+    "topic": "Async Python & FastAPI - Unawaited coroutine object",
+    "error_signature": "RuntimeWarning: coroutine 'retrieve_docs' was never awaited",
+    "buggy_snippet": "@app.get(\"/search\")\nasync def search(q: str):\n    docs = retrieve_docs(q)\n    return {\"results\": docs}",
+    "root_cause": "Calling an async def function without await returns a coroutine object instead of executing it to completion and returning its result.",
+    "fix": "Await the coroutine inside the async endpoint (or make retrieve_docs synchronous if it performs blocking I/O).",
+    "fixed_snippet": "@app.get(\"/search\")\nasync def search(q: str):\n    docs = await retrieve_docs(q)\n    return {\"results\": docs}"
   }
 ]
