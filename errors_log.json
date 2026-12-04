@@ -48,5 +48,40 @@
     "root_cause": "Calling an async def function without await returns a coroutine object instead of executing it to completion and returning its result.",
     "fix": "Await the coroutine inside the async endpoint (or make retrieve_docs synchronous if it performs blocking I/O).",
     "fixed_snippet": "@app.get(\"/search\")\nasync def search(q: str):\n    docs = await retrieve_docs(q)\n    return {\"results\": docs}"
+  },
+  
+  {
+    "id": "err_006",
+    "timestamp": "2026-12-04T16:50:00+05:30",
+    "language": "cpp",
+    "topic": "strings-and-stl",
+    "error_title": "Case-insensitive character comparison failing on mixed-case input like 'aABb'",
+    "symptom": "Direct ASCII comparison or naive adjacent-pair checks misclassify uppercase vs. lowercase characters or miss adjacent case/character edge cases in strings like 'aABb'.",
+    "root_cause": "Comparing raw char ASCII values without normalizing case (e.g., tolower) or forgetting boundary/index updates after a match/elimination.",
+    "fix": "Normalize characters with std::tolower((unsigned char)c) before comparison, avoid passing negative char values directly to ctype functions, and test edge cases like 'aABb', empty strings, and consecutive duplicates.",
+    "tags": ["cpp", "stl", "strings", "edge-case", "ascii"]
+  },
+  {
+    "id": "err_007",
+    "timestamp": "2026-12-04T16:52:00+05:30",
+    "language": "python",
+    "topic": "rag-embeddings",
+    "error_title": "Empty or mismatched embedding dimension when indexing JSON error logs",
+    "symptom": "Vector store insertion fails or search returns irrelevant error logs because some JSON records have missing/null text fields or inconsistent vector lengths.",
+    "root_cause": "Concatenating optional fields without fallbacks produced empty strings or mixed embedding models/dimensions across runs.",
+    "fix": "Build a clean helper function that formats non-empty fields (title, symptom, root_cause, fix) consistently, validates non-empty vectors, and pins one embedding model across indexing and querying.",
+    "tags": ["python", "rag", "embeddings", "vector-db", "json"]
+  },
+  {
+    "id": "err_008",
+    "timestamp": "2026-12-04T16:54:00+05:30",
+    "language": "python",
+    "topic": "fastapi-retrieval",
+    "error_title": "Top-k retrieval returns stale or low-relevance error matches",
+    "symptom": "Querying debug memory returns errors with unrelated stack traces or low similarity scores.",
+    "root_cause": "Embedding only error_title instead of combining error_title, symptom, and root_cause loses crucial diagnostic context during semantic search.",
+    "fix": "Index a composite text block containing error_title, language, symptom, and root_cause, then apply a similarity threshold or metadata filter by language/tags.",
+    "tags": ["rag", "retrieval", "fastapi", "search-quality"]
   }
+
 ]
