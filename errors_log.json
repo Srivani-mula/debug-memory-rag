@@ -82,6 +82,47 @@
     "root_cause": "Embedding only error_title instead of combining error_title, symptom, and root_cause loses crucial diagnostic context during semantic search.",
     "fix": "Index a composite text block containing error_title, language, symptom, and root_cause, then apply a similarity threshold or metadata filter by language/tags.",
     "tags": ["rag", "retrieval", "fastapi", "search-quality"]
+  },
+  {
+    "id": "java_array_index_out_of_bounds_009",
+    "timestamp": "2026-12-07T16:35:00+05:30",
+    "language": "java",
+    "topic": "Arrays & Loops - Off-by-one boundary in sliding window / two-pointer scan",
+    "error_title": "ArrayIndexOutOfBoundsException during adjacent or window element access",
+    "error_signature": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5",
+    "buggy_snippet": "for (int i = 0; i < arr.length; i++) {\n    if (arr[i] == arr[i + 1]) { /* ... */ }\n}",
+    "symptom": "Program crashes with ArrayIndexOutOfBoundsException on the last iteration when checking neighbor or window elements.",
+    "root_cause": "Loop runs up to arr.length - 1 while indexing i + 1, stepping past the valid array bounds.",
+    "fix": "Stop the loop at arr.length - 1 when accessing i + 1 (or check empty/single-element arrays first).",
+    "fixed_snippet": "if (arr.length > 1) {\n    for (int i = 0; i < arr.length - 1; i++) {\n        if (arr[i] == arr[i + 1]) { /* ... */ }\n    }\n}",
+    "tags": ["java", "arrays", "off-by-one", "bounds-check"]
+  },
+  {
+    "id": "ml_train_test_scaler_leakage_010",
+    "timestamp": "2026-12-07T16:35:00+05:30",
+    "language": "ml",
+    "topic": "ML Preprocessing - Fitting scaler or encoder on full dataset before split",
+    "error_title": "Optimistic validation scores due to preprocessing data leakage",
+    "error_signature": "UserWarning: Data leakage / overly high validation accuracy compared to real unseen test data",
+    "buggy_snippet": "X_scaled = scaler.fit_transform(X)\nX_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2)",
+    "symptom": "Model shows unusually strong validation metrics early, but performance drops noticeably on new or held-out data.",
+    "root_cause": "Calling fit_transform on the entire feature matrix before splitting leaks test-set distribution statistics (mean/variance/categories) into training.",
+    "fix": "Split into train and test sets first, call fit_transform on training data only, and call transform on test/validation data.",
+    "fixed_snippet": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nX_train_scaled = scaler.fit_transform(X_train)\nX_test_scaled = scaler.transform(X_test)",
+    "tags": ["ml", "data-leakage", "preprocessing", "train-test-split"]
+  },
+  {
+    "id": "python_json_key_missing_or_none_011",
+    "timestamp": "2026-12-07T16:35:00+05:30",
+    "language": "python",
+    "topic": "JSON & String Handling - Safe extraction when optional fields are missing or None",
+    "error_title": "TypeError or KeyError when formatting heterogeneous JSON records",
+    "error_signature": "TypeError: sequence item 0: expected str instance, NoneType found",
+    "buggy_snippet": "text = \" \".join([item[\"error_title\"], item[\"root_cause\"]])",
+    "symptom": "Chunk builder crashes when a JSON record omits a field or sets its value to null.",
+    "root_cause": "Direct dictionary indexing raises KeyError on missing keys, and passing None into str.join() raises TypeError.",
+    "fix": "Use .get(key, \"\") or safe string conversion and filter out empty/None values before joining text chunks.",
+    "fixed_snippet": "parts = [str(item.get(k) or \"\").strip() for k in (\"error_title\", \"symptom\", \"root_cause\", \"fix\")]\nchunk_text = \" | \".join([p for p in parts if p])",
+    "tags": ["python", "json", "chunking", "none-safety"]
   }
-
 ]
